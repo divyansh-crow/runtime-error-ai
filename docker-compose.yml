@@ -1,0 +1,37 @@
+# PostgreSQL + the app. Start with:  docker compose up --build
+# Put real secrets in a file called .env next to this one (it is not committed); see backend/.env.example.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: rh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: runtimehospitals
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rh -d runtimehospitals"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://rh:${POSTGRES_PASSWORD}@db:5432/runtimehospitals
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+      # patients' report files; this folder must survive the container being replaced, and be backed up like the database
+      UPLOAD_DIR: /app/backend/data/uploads
+    volumes:
+      - appdata:/app/backend/data
+    ports:
+      - "8000:8000"
+volumes:
+  pgdata:
+  appdata:

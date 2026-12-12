@@ -1,0 +1,16 @@
+# secrets and local data (keep secrets out of GitHub)
+.env
+backend/.env
+*.db
+*.db-wal
+*.db-shm
+*.before-upgrade-*
+backend/data/
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+# node (frontend/dist is kept on purpose, so the app runs without Node)
+node_modules/
+# local test output
+e2e/shots/
